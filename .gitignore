@@ -1,0 +1,23 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+coverage/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs & temporary files
+*.log
+*.tmp.docx
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Agent metadata
+.agents/teamwork/

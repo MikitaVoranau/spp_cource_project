@@ -1,0 +1,4 @@
+__pycache__/
+*.docx
+!samples/title_course.docx
+*.pdf

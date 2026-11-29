@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique @db.VarChar(255)
+  passwordHash  String         @map("password_hash") @db.VarChar(255)
+  name          String?        @db.VarChar(120)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  resumes       Resume[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Resume {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  title         String         @db.VarChar(200)
+  fullName      String         @map("full_name") @db.VarChar(200)
+  position      String         @db.VarChar(200)
+  summary       String         @default("") @db.Text
+  contacts      Json           @default("{}") @map("contacts_json") @db.JsonB
+  skills        String[]       @default([])
+  experience    Json           @default("[]") @map("experience_json") @db.JsonB
+  education     Json           @default("[]") @map("education_json") @db.JsonB
+  projects      Json           @default("[]") @map("projects_json") @db.JsonB
+  isPublic      Boolean        @default(false) @map("is_public")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+
+  @@index([userId], map: "idx_resumes_user_id")
+  @@index([updatedAt(sort: Desc)], map: "idx_resumes_updated_at")
+  @@index([isPublic], map: "idx_resumes_is_public")
+  @@map("resumes")
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  resumeId  String?  @map("resume_id") @db.Uuid
+  type      String   @db.VarChar(32)
+  message   String   @db.Text
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume    Resume?  @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)], map: "idx_notifications_user_created")
+  @@index([userId, isRead], map: "idx_notifications_user_unread")
+  @@map("notifications")
+}
